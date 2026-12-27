@@ -1,0 +1,21 @@
+{
+  "name": "pottsnet/potts-admin-shortcuts",
+  "description": "Configurable administrator shortcuts block for webtrees.",
+  "type": "webtrees-module",
+  "license": "GPL-3.0-or-later",
+  "authors": [
+    {
+      "name": "Jason Potts"
+    }
+  ],
+  "homepage": "https://github.com/PottsNet/potts-admin-shortcuts",
+  "support": {
+    "issues": "https://github.com/PottsNet/potts-admin-shortcuts/issues"
+  },
+  "require": {
+    "php": ">=8.3"
+  },
+  "conflict": {
+    "fisharebest/webtrees": "<2.2 || >=2.3"
+  }
+}
