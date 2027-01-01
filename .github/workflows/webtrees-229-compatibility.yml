@@ -1,0 +1,35 @@
+name: webtrees 2.2.9 compatibility
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  strict-load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, sqlite3, fileinfo, intl, mbstring, gd, zip, curl, dom, xml, iconv
+          coverage: none
+      - name: Fetch official webtrees 2.2.9
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/fisharebest/webtrees/releases/download/2.2.9/webtrees-2.2.9.zip -o "$RUNNER_TEMP/webtrees.zip"
+          unzip -q "$RUNNER_TEMP/webtrees.zip" -d "$RUNNER_TEMP/official"
+      - name: Strict module load and syntax
+        run: |
+          set -euo pipefail
+          php tests/compatibility/module-load.php "$RUNNER_TEMP/official/webtrees/vendor/autoload.php" "$PWD/module.php"
+          while IFS= read -r -d '' file; do
+            result=$(php -d error_reporting=-1 -l "$file" 2>&1); printf '%s\n' "$result"
+            if grep -Ei '^(PHP )?(Warning|Notice|Deprecated|Fatal error|Parse error):' <<< "$result"; then exit 1; fi
+          done < <(find . -type f \( -name '*.php' -o -name '*.phtml' \) -not -path './.git/*' -print0)
